@@ -1,15 +1,259 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RAI | لوحة الإدارة</title><link rel="stylesheet" href="assets/style.css"></head><body>
-<section id="authBox" class="wrap section hidden"><div class="panel" style="max-width:430px;margin:7vh auto"><h1>دخول إدارة RAI</h1><p class="muted">تسجيل الدخول عبر Supabase Auth فقط.</p><form id="loginForm" class="form"><label>البريد الإلكتروني<input id="email" type="email" required></label><label>كلمة المرور<input id="password" type="password" required></label><button class="btn">تسجيل الدخول</button></form><p id="authNote" class="notice">يلزم إعداد Supabase ومنح حسابك صلاحية admin.</p><a href="index.html">العودة إلى المتجر</a></div></section>
-<div id="adminApp" class="admin-layout hidden"><aside class="side" id="side"><div class="brand">RAI <small>الإدارة</small></div><nav><button data-page="dashboard" class="active">⌂ الرئيسية</button><button data-page="orders">🛒 الطلبات <span id="orderCount" class="badge">0</span></button><button data-page="products">▣ المنتجات</button><button data-page="categories">▦ الأقسام</button><button data-page="messages">✉ الرسائل</button><button data-page="customers">♙ العملاء</button><button data-page="sales">▥ المبيعات</button><button data-page="backup">♧ النسخ الاحتياطي</button><button data-page="security">⬡ الحماية والأمان</button><button data-page="settings">⚙ الإعدادات</button></nav></aside><main class="adminmain"><header class="row no-print"><button id="menu" class="iconbtn">☰</button><h2>لوحة تحكم RAI</h2><div class="tools"><button class="iconbtn bell" onclick="document.querySelector('[data-page=orders]').click()">🔔 <span id="bellCount" class="badge">0</span></button><button id="logout" class="btn danger">خروج</button></div></header>
-<section id="page-dashboard" class="adminpage active"><h1>الرئيسية</h1><div class="stats" id="stats"></div><div class="panel section"><h3>ملخص المبيعات · آخر 7 أيام</h3><div class="chart" id="chart"></div></div><div class="panel"><h3>آخر الطلبات</h3><p class="muted">افتح صفحة الطلبات لمراجعة الطلبات وطباعة البوالص.</p></div></section>
-<section id="page-orders" class="adminpage"><h1>الطلبات والإشعارات</h1><div class="notice">الطلبات الجديدة وغير المؤكدة تظهر هنا. إشعارات المتصفح تحتاج إبقاء لوحة الإدارة مفتوحة.</div><div class="panel tablewrap"><table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>الجوال</th><th>الإجمالي</th><th>الحالة</th><th>الطباعة</th></tr></thead><tbody id="orderRows"></tbody></table></div></section>
-<section id="page-products" class="adminpage"><h1>إدارة المنتجات</h1><div class="grid"><form id="productForm" class="panel form"><input id="pid" type="hidden"><label>اسم المنتج<input id="pname" required></label><label>السعر بالريال<input id="pprice" type="number" min="0" step=".01" required></label><label>القسم<select id="productCategory"></select></label><label>المخزون<input id="pstock" type="number" min="0" value="0"></label><label>صورة المنتج<input id="pimage" type="file" accept="image/*"></label><label>رابط صورة<input id="pimageurl" type="url"></label><label>الوصف<textarea id="pdesc"></textarea></label><button class="btn">حفظ المنتج</button></form><div class="panel tablewrap"><table><thead><tr><th>الصورة</th><th>الاسم</th><th>السعر</th><th>القسم</th><th>إجراءات</th></tr></thead><tbody id="productRows"></tbody></table></div></div></section>
-<section id="page-categories" class="adminpage"><h1>إدارة الأقسام</h1><div class="grid"><form id="categoryForm" class="panel form"><input id="cid" type="hidden"><label>اسم القسم<input id="cname" required></label><label>الأيقونة<input id="cicon" maxlength="4"></label><button class="btn">حفظ القسم</button></form><div class="panel tablewrap"><table><thead><tr><th>القسم</th><th>الرمز</th><th>المنتجات</th><th>إجراءات</th></tr></thead><tbody id="categoryRows"></tbody></table></div></div></section>
-<section id="page-messages" class="adminpage"><h1>الشكاوى والرسائل</h1><div class="panel tablewrap"><table><thead><tr><th>الاسم</th><th>الجوال</th><th>الرسالة</th><th>التاريخ</th></tr></thead><tbody id="messageRows"></tbody></table></div></section>
-<section id="page-customers" class="adminpage"><h1>إدارة العملاء</h1><div class="panel tablewrap"><table><thead><tr><th>الاسم</th><th>الجوال</th><th>عدد الطلبات</th><th>إجمالي المشتريات</th></tr></thead><tbody id="customerRows"></tbody></table></div></section>
-<section id="page-sales" class="adminpage"><h1>تقارير المبيعات</h1><div class="panel"><p id="salesSummary">ملخص المبيعات</p><div class="tablewrap"><table><thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>العميل</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody id="salesRows"></tbody></table></div></div></section>
-<section id="page-security" class="adminpage"><h1>الحماية والأمان</h1><div class="notice">المصادقة تتم عبر Supabase Auth عند إعداد المشروع. سياسات RLS تحمي الطلبات والرسائل وتقيّد إدارة المنتجات والأقسام للمدير فقط. لا تضع مفتاح service_role في ملفات الموقع.</div><div class="panel">استضافة GitHub Pages ثابتة؛ الحماية الفعلية للبيانات تعتمد على Supabase RLS، وليس على إخفاء صفحة الإدارة.</div></section>
-<section id="page-settings" class="adminpage"><h1>الإعدادات</h1><div class="panel"><p>السوق: المملكة العربية السعودية</p><p>العملة: الريال السعودي (ر.س)</p><p>الدفع: عند الاستلام فقط</p><p class="muted">لتعديل بيانات Supabase افتح assets/config.js. لا تحفظ كلمات مرور المدير في هذا الملف.</p></div></section>
-<section id="page-backup" class="adminpage"><h1>النسخ الاحتياطي</h1><div class="panel form"><button id="export" class="btn">تصدير JSON</button><label>استيراد JSON<input id="import" type="file" accept="application/json"></label><button id="demo" class="btn alt">تحميل بيانات تجريبية</button><p class="muted">في وضع Supabase لا يستبدل الاستيراد بيانات الخادم تلقائياً.</p></div></section>
-</main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="assets/config.js"></script><script src="assets/admin.js"></script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080809">
+<title>RAI | لوحة التحكم الإدارية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080809;--panel:#111115;--panel2:#17171d;--line:#392129;--red:#f01835;--red2:#a90020;--muted:#9b9ba5;--white:#f7f7fa;--green:#22c783;--gold:#e6b85c;--blue:#5da7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 60% -15%,#3a101a 0,transparent 40%),var(--bg);color:var(--white);font-family:Tajawal,Arial,sans-serif;min-height:100vh}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}
+.app{min-height:100vh;display:grid;grid-template-columns:260px minmax(0,1fr)}
+.sidebar{position:sticky;top:0;height:100vh;background:#0c0c10;border-left:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 10px 23px;border-bottom:1px solid #302027}.logo-mark{width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#ff344d,#970018);display:grid;place-items:center;font-weight:900;font-size:27px;box-shadow:0 0 24px #f0183540}.logo strong{font-size:25px;letter-spacing:1px}.logo small{display:block;color:#aaa;font-size:11px;letter-spacing:0}
+.nav{display:grid;gap:6px;margin-top:20px}.nav button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 13px;border:1px solid transparent;border-radius:12px;background:transparent;color:#c6c6ce;text-align:right;font-weight:700;font-size:15px}.nav button .ico{width:24px;text-align:center;font-size:19px}.nav button:hover,.nav button.active{background:linear-gradient(100deg,#351019,#1a1015);border-color:#782334;color:#fff;box-shadow:inset -3px 0 var(--red),0 0 18px #f0183510}.nav .count{margin-right:auto;background:#b70e2b;color:white;border-radius:20px;padding:2px 8px;font-size:11px}
+.sidebar-foot{margin-top:auto;border:1px solid #692033;border-radius:15px;padding:14px;background:linear-gradient(145deg,#240b12,#101014);text-align:center;box-shadow:0 0 22px #f0183518}.sidebar-foot b{color:#ff304b;font-size:28px}.sidebar-foot p{margin:2px 0;color:#ddd;font-size:12px}
+.main{min-width:0;padding:22px clamp(14px,2.5vw,34px) 50px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.top-left{display:flex;align-items:center;gap:12px}.avatar{width:43px;height:43px;border-radius:50%;background:linear-gradient(140deg,#3b3b43,#15151a);border:1px solid #6a2938;display:grid;place-items:center;font-size:20px}.user-meta b{display:block;font-size:14px}.user-meta small{color:var(--muted)}.top-actions{display:flex;align-items:center;gap:10px}.datebox,.logout,.store-link{border:1px solid #44232d;background:#15151a;border-radius:11px;padding:10px 13px;color:#ddd;font-size:13px}.logout{color:#ff7385}.store-link{color:#fff;background:linear-gradient(130deg,#ef1735,#9e001e);border:0;font-weight:800}.mobile-toggle{display:none;border:1px solid #542332;background:#17171c;color:#fff;border-radius:10px;padding:9px 12px;font-size:20px}
+.page{display:none}.page.active{display:block}.page-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}.page-head h1{font-size:25px;margin:0}.page-head p{color:var(--muted);margin:4px 0 0;font-size:13px}
+.hero{position:relative;overflow:hidden;border:1px solid #702238;border-radius:20px;padding:25px 28px;margin-bottom:18px;background:radial-gradient(circle at 85% 30%,#65142766,transparent 32%),linear-gradient(110deg,#100d12,#260b13 75%,#120d12);box-shadow:0 0 35px #e50e2a19;min-height:155px}.hero:after{content:"";position:absolute;inset:auto -5% -90px 30%;height:160px;transform:rotate(-8deg);background:linear-gradient(90deg,transparent,#f018351b,transparent);pointer-events:none}.hero h1{font-size:clamp(22px,3vw,32px);margin:0 0 7px}.hero h1 em{font-style:normal;color:#ff304b}.hero p{margin:0;color:#c8c0c5}.hero-symbol{position:absolute;left:35px;top:22px;font-size:65px;color:#ff2647;text-shadow:0 0 28px #f01835;opacity:.85}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0}.stat{border:1px solid #44232e;border-radius:15px;background:linear-gradient(145deg,#17171c,#101014);padding:16px;min-width:0;position:relative;overflow:hidden}.stat:after{content:"";position:absolute;width:80px;height:80px;left:-35px;top:-38px;border-radius:50%;background:#f0183512}.stat .stat-top{display:flex;align-items:center;justify-content:space-between;color:#b9b9c2;font-size:13px}.stat .stat-ico{width:36px;height:36px;border-radius:11px;background:#32101a;color:#ff4961;display:grid;place-items:center;font-size:19px}.stat strong{display:block;font-size:27px;margin:10px 0 0;color:#fff}.stat small{color:#888;font-size:11px}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:14px;margin-top:14px}.panel{background:linear-gradient(145deg,#15151a,#101014);border:1px solid #38232a;border-radius:16px;padding:17px;min-width:0}.panel h3{margin:0 0 14px;font-size:16px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}.panel-head h3{margin:0}.muted{color:var(--muted)}
+.chart{height:190px;display:flex;align-items:end;gap:10px;padding:15px 5px 2px;border-bottom:1px solid #393039;background:repeating-linear-gradient(to top,transparent 0,transparent 46px,#ffffff09 47px)}.bar-col{flex:1;display:flex;align-items:center;justify-content:end;flex-direction:column;gap:8px;height:100%;min-width:0}.bar{width:min(30px,70%);border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#ff5268,#9e001e);box-shadow:0 0 15px #f0183533;min-height:3px}.bar-col small{color:#888;font-size:10px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:9px}.quick button{background:#1b151b;border:1px solid #542433;border-radius:12px;padding:13px 10px;color:#eee;text-align:right;font-weight:700}.quick button span{display:block;color:#ff5068;font-size:19px;margin-bottom:4px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:560px}th,td{text-align:right;padding:12px 9px;border-bottom:1px solid #30232a;font-size:12px;white-space:nowrap}th{color:#ff8193;background:#1a1319;font-weight:800}td{color:#ddd}.empty{padding:24px;text-align:center;color:#92929c}
+.btn{border:0;border-radius:10px;background:linear-gradient(130deg,#ff304b,#b00020);padding:10px 14px;color:#fff;font-weight:800;box-shadow:0 0 16px #f0183525}.btn.secondary{background:#1c1c22;border:1px solid #49303a;box-shadow:none}.btn.danger{background:#50111e}.btn.small{padding:7px 9px;font-size:12px}
+input,select,textarea{width:100%;background:#0c0c11;border:1px solid #40303a;border-radius:10px;padding:11px 12px;color:#fff;outline:none}input:focus,select:focus,textarea:focus{border-color:#ed2947;box-shadow:0 0 0 3px #f0183518}label{font-size:12px;color:#c9c1c7;display:block;margin-bottom:6px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field.full{grid-column:1/-1}.form-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tag{display:inline-block;border-radius:20px;padding:4px 9px;background:#31121b;color:#ff8193;font-size:11px}.thumb{width:42px;height:42px;object-fit:cover;border-radius:9px;border:1px solid #482632}.notice{border:1px solid #72501f;background:#211a10;color:#e8d6ad;padding:12px 14px;border-radius:12px;line-height:1.8;font-size:12px;margin-bottom:15px}.notice strong{color:#ffd36d}.split{display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.2fr);gap:14px}
+.overlay{display:none}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-main{grid-template-columns:1fr}}
+@media(max-width:720px){.app{display:block}.sidebar{position:fixed;right:0;top:0;width:min(290px,86vw);height:100dvh;transform:translateX(110%);transition:.25s;box-shadow:-15px 0 35px #0009}.sidebar.open{transform:translateX(0)}.overlay.show{display:block;position:fixed;inset:0;background:#000a;z-index:25}.main{padding:13px 12px 35px}.mobile-toggle{display:block}.topbar{margin-bottom:16px}.datebox{display:none}.page-head h1{font-size:21px}.hero{padding:21px 17px;min-height:140px}.hero-symbol{left:14px;top:35px;font-size:45px;opacity:.45}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.split{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.panel{padding:13px}.user-meta{display:none}}
+
+/* هوية موحدة مع واجهة متجر راي */
+:root{--bg:#080809;--panel:#121216;--panel2:#19191e;--line:#49232d;--red:#f01835;--red2:#a90020;--muted:#aaa;--white:#f7f7f8}
+body{background:radial-gradient(ellipse at 50% -18%,#351018 0,transparent 42%),#080809;padding-bottom:86px}
+.sidebar{background:#0e0e12;border-left:1px solid #63202b;box-shadow:-12px 0 35px #0005}
+.logo{border-bottom:1px solid #39232a}.logo-mark{border-radius:14px;background:linear-gradient(135deg,#ff3049,#b90020);box-shadow:0 0 18px #ef102b30}
+.nav button{border-radius:11px}.nav button:hover,.nav button.active{background:#291017;border-color:#63202b;color:#fff;box-shadow:inset -3px 0 #ff4058,0 0 15px #f0183510}
+.sidebar-foot{background:linear-gradient(120deg,#2b0b13,#151519);border-color:#63202b;box-shadow:0 0 22px #e10c2820}
+.main{padding-top:16px}.topbar{position:sticky;top:0;z-index:18;margin:-16px calc(-1 * clamp(14px,2.5vw,34px)) 20px;padding:10px clamp(14px,2.5vw,34px);background:#080809ed;border-bottom:1px solid #57202b;backdrop-filter:blur(14px)}
+.avatar{background:linear-gradient(140deg,#3b3b43,#15151a);border-color:#6a2938}.store-link,.btn{background:linear-gradient(135deg,#ff3049,#b90020);box-shadow:0 0 18px #ef102b30}.datebox,.logout,.mobile-toggle{background:#17171b;border:1px solid #512530;border-radius:12px;color:#fff}
+.hero{border-color:#70202d;border-radius:23px;background:linear-gradient(110deg,#09090b 20%,#290c14 100%);box-shadow:0 0 32px #e10c2820}.stat,.panel{background:linear-gradient(145deg,#17171b,#0e0e11);border-color:#382329;border-radius:17px}.stat .stat-ico{background:#260c13;color:#ff5368;border:1px solid #6b2431}.tag{background:#2b1017;border:1px solid #6b2633;color:#ff8290}.btn.secondary{background:#19191e!important;border:1px solid #4b3035!important}.notice{border-color:#7a2734;background:#210b10;color:#ffdce1}
+input,select,textarea{background:#09090b;border-color:#493039;border-radius:11px}input:focus,select:focus,textarea:focus{border-color:#f23;box-shadow:0 0 0 3px #f2311a}
+.bottom-admin{display:none}
+@media(max-width:720px){.main{padding:12px 12px 96px}.topbar{margin:-12px -12px 16px;padding:10px 12px}.sidebar{border-radius:0 0 0 0}.bottom-admin{position:fixed;display:flex;bottom:0;left:0;right:0;z-index:22;justify-content:space-around;gap:2px;background:#09090bf5;border-top:1px solid #63202b;padding:7px 2px calc(7px + env(safe-area-inset-bottom));backdrop-filter:blur(14px)}.bottom-admin button{flex:1;min-width:0;padding:5px 1px;background:transparent;border:0;box-shadow:none;color:#c8c8cc;font-size:10px;font-weight:500}.bottom-admin button b{display:block;color:#ff4058;font-size:17px;line-height:22px}.bottom-admin button:active,.bottom-admin button.active{color:#fff}.bottom-admin button.active b{filter:drop-shadow(0 0 6px #f23)}.hero{margin-top:14px}}
+
+
+.login-screen{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 0%,#47101d 0,transparent 48%),#080809}
+.login-card{width:min(100%,390px);padding:28px 22px;border:1px solid #782334;border-radius:22px;background:linear-gradient(145deg,#191216,#0d0d10);box-shadow:0 0 45px #f0183530}
+.login-card h1{text-align:center;font-size:30px;margin:8px 0 0;letter-spacing:3px}.login-card>p{text-align:center;color:#aaa;margin:4px 0 22px}
+.login-logo{margin:auto;width:58px;height:58px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(135deg,#ff3049,#a90020);font-size:35px;font-weight:900;box-shadow:0 0 25px #f0183550}
+.login-card label{margin:13px 0 6px}.login-card .btn{width:100%;margin-top:18px;padding:13px}
+.login-card small{display:block;text-align:center;color:#777;margin-top:17px}.login-error{min-height:18px!important;color:#ff7185!important;font-size:12px;margin:8px 0 0!important}
+body:not(.rai-authenticated) .app,body:not(.rai-authenticated) .bottom-admin,body:not(.rai-authenticated) .overlay{display:none!important}
+
+</style>
+</head>
+<body>
+
+<section id="raiLogin" class="login-screen">
+  <form id="raiLoginForm" class="login-card" autocomplete="on">
+    <div class="login-logo">R</div>
+    <h1>RAI</h1>
+    <p>تسجيل دخول مدير المتجر</p>
+    <label for="raiUsername">اسم المستخدم</label>
+    <input id="raiUsername" name="username" type="text" autocomplete="username" required>
+    <label for="raiPassword">كلمة المرور</label>
+    <input id="raiPassword" name="password" type="password" autocomplete="current-password" required>
+    <p id="raiLoginError" class="login-error" role="alert"></p>
+    <button class="btn" type="submit">تسجيل الدخول</button>
+    <small>لوحة إدارة متجر RAI</small>
+  </form>
+</section>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="logo"><div class="logo-mark">R</div><div><strong>RAI</strong><small>لوحة التحكم الإدارية</small></div></div>
+  <nav class="nav" id="nav">
+    <button class="active" data-page="dashboard"><span class="ico">⌂</span>الرئيسية</button>
+    <button data-page="orders"><span class="ico">🛒</span>الطلبات <span class="count" id="ordersBadge">0</span></button>
+    <button data-page="invoices"><span class="ico">▤</span>الفواتير</button>
+    <button data-page="products"><span class="ico">▣</span>المنتجات</button>
+    <button data-page="categories"><span class="ico">▦</span>الأقسام</button>
+    <button data-page="customers"><span class="ico">♙</span>العملاء</button>
+    <button data-page="sales"><span class="ico">▥</span>المبيعات</button>
+    <button data-page="complaints"><span class="ico">✉</span>الشكاوى</button>
+    <button data-page="security"><span class="ico">⬡</span>الحماية والأمان</button>
+    <button data-page="settings"><span class="ico">⚙</span>الإعدادات</button>
+  </nav>
+  <div class="sidebar-foot"><b>♛ RAI</b><p>متجر راي الإلكتروني</p><p>الأفضل دائماً</p></div>
+</aside>
+<main class="main">
+<header class="topbar">
+  <div class="top-left"><button class="mobile-toggle" onclick="toggleMenu()">☰</button><div class="avatar">♙</div><div class="user-meta"><b id="adminNameTop">مدير المتجر</b><small>مدير متجر راي · <span style="color:#22c783">● متصل</span></small></div></div>
+  <div class="top-actions"><div class="datebox" id="dateNow">◷</div><button class="logout" type="button" onclick="raiAdminLogout()">تسجيل الخروج</button><a class="store-link" href="index.html" target="_blank">فتح المتجر ↗</a></div>
+</header>
+<section class="page active" id="page-dashboard">
+  <div class="hero"><h1>مرحباً بك في لوحة تحكم <em>RAI</em></h1><p>إدارة متجرك بكل سهولة واحترافية</p><div class="hero-symbol">🛒</div></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-top"><span>إجمالي المبيعات</span><span class="stat-ico">ر.س</span></div><strong id="sSales">0 ر.س</strong><small>حسب الطلبات المحفوظة على هذا الجهاز</small></div>
+    <div class="stat"><div class="stat-top"><span>إجمالي الطلبات</span><span class="stat-ico">🛍</span></div><strong id="sOrders">0</strong><small>جميع الطلبات المحفوظة هنا</small></div>
+    <div class="stat"><div class="stat-top"><span>المنتجات المباعة</span><span class="stat-ico">▣</span></div><strong id="sSold">0</strong><small>من تفاصيل الطلبات المسجلة</small></div>
+    <div class="stat"><div class="stat-top"><span>العملاء</span><span class="stat-ico">♙</span></div><strong id="sCustomers">0</strong><small>عملاء لديهم طلبات مسجلة</small></div>
+  </div>
+  <div class="grid-main">
+    <div class="panel"><div class="panel-head"><h3>ملخص المبيعات · آخر 7 أيام</h3><span class="tag">بيانات فعلية فقط</span></div><div class="chart" id="salesChart"></div></div>
+    <div class="panel"><div class="panel-head"><h3>إجراءات سريعة</h3></div><div class="quick">
+      <button onclick="showPage('products')"><span>＋</span>إضافة منتج</button><button onclick="showPage('categories')"><span>▦</span>إضافة قسم</button><button onclick="showPage('orders')"><span>🛒</span>عرض الطلبات</button><button onclick="showPage('sales')"><span>▥</span>تقارير المبيعات</button>
+    </div></div>
+  </div>
+  <div class="panel" style="margin-top:14px"><div class="panel-head"><h3>أحدث الطلبات</h3><button class="btn secondary small" onclick="showPage('orders')">عرض الكل</button></div><div class="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody id="recentOrders"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-products">
+ <div class="page-head"><div><h1>إدارة المنتجات</h1><p>إضافة وتعديل وحذف المنتجات بكل سهولة</p></div><button class="btn" onclick="resetProductForm()">＋ منتج جديد</button></div>
+ <div class="split">
+  <div class="panel"><h3 id="productFormTitle">إضافة منتج جديد</h3><form id="productForm"><input type="hidden" id="pId"><div class="form-grid">
+   <div class="field full"><label>اسم المنتج</label><input id="pName" required placeholder="اكتب اسم المنتج"></div>
+   <div class="field"><label>السعر (ر.س)</label><input id="pPrice" type="number" min="0" step=".01" required placeholder="0"></div>
+   <div class="field"><label>القسم</label><select id="pCategory"></select></div>
+   <div class="field"><label>الكمية المتوفرة</label><input id="pStock" type="number" min="0" value="0"></div>
+   <div class="field"><label>صورة المنتج</label><input id="pImage" type="file" accept="image/*"></div>
+   <div class="field full"><label>رابط الصورة (اختياري)</label><input id="pImageUrl" placeholder="https://..."></div>
+   <div class="field full"><label>وصف المنتج</label><textarea id="pDesc" rows="3" placeholder="اكتب وصفاً مختصراً"></textarea></div>
+  </div><div class="form-actions"><button class="btn" type="submit">حفظ المنتج</button><button class="btn secondary" type="button" onclick="resetProductForm()">إلغاء</button></div></form><p class="muted" style="font-size:11px;line-height:1.8">رفع الصورة يحفظها في تخزين هذا المتصفح فقط. اختر صورة صغيرة لتقليل المساحة.</p></div>
+  <div class="panel"><div class="panel-head"><h3>قائمة المنتجات</h3><input id="productSearch" style="max-width:210px" placeholder="ابحث عن منتج..." oninput="renderProducts()"></div><div class="table-wrap"><table><thead><tr><th>الصورة</th><th>اسم المنتج</th><th>القسم</th><th>السعر</th><th>الإجراءات</th></tr></thead><tbody id="productsRows"></tbody></table></div></div>
+ </div>
+</section>
+
+<section class="page" id="page-categories">
+ <div class="page-head"><div><h1>إدارة الأقسام</h1><p>إنشاء الأقسام وتعديلها وحذفها</p></div></div>
+ <div class="split"><div class="panel"><h3 id="catFormTitle">إضافة قسم جديد</h3><form id="categoryForm"><input type="hidden" id="cId"><div class="field"><label>اسم القسم</label><input id="cName" required placeholder="اسم القسم"></div><div class="field" style="margin-top:12px"><label>أيقونة القسم</label><input id="cIcon" maxlength="4" placeholder="✦"></div><div class="form-actions"><button class="btn">حفظ القسم</button><button class="btn secondary" type="button" onclick="resetCategoryForm()">إلغاء</button></div></form></div>
+ <div class="panel"><h3>الأقسام الحالية</h3><div class="table-wrap"><table><thead><tr><th>القسم</th><th>الرمز</th><th>عدد المنتجات</th><th>الإجراءات</th></tr></thead><tbody id="categoriesRows"></tbody></table></div></div></div>
+</section>
+
+<section class="page" id="page-orders">
+ <div class="page-head"><div><h1>إدارة الطلبات</h1><p>متابعة الطلبات وتحديث حالتها</p></div><input id="orderSearch" style="max-width:230px" placeholder="ابحث برقم الطلب أو اسم العميل..." oninput="renderOrders()"></div>
+ <div class="notice"><strong>مهم:</strong> تنبيه: تظهر هنا الطلبات المحفوظة على هذا الجهاز فقط. طلبات العملاء من أجهزتهم الأخرى لن تصل إلى لوحة التحكم باستخدام الاستضافة الثابتة الحالية.</div>
+ <div class="panel"><div class="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>العميل</th><th>رقم الجوال</th><th>التاريخ</th><th>الإجمالي</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody id="ordersRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-invoices">
+ <div class="page-head"><div><h1>الفواتير</h1><p>عرض وطباعة فواتير الطلبات</p></div></div>
+ <div class="panel"><div class="table-wrap"><table><thead><tr><th>رقم الفاتورة</th><th>العميل</th><th>التاريخ</th><th>الإجمالي</th><th>الإجراء</th></tr></thead><tbody id="invoicesRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-customers">
+ <div class="page-head"><div><h1>إدارة العملاء</h1><p>العملاء المسجلون من خلال الطلبات المحفوظة</p></div></div>
+ <div class="stats"><div class="stat"><div class="stat-top">إجمالي العملاء</div><strong id="customerCount">0</strong></div><div class="stat"><div class="stat-top">إجمالي طلباتهم</div><strong id="customerOrders">0</strong></div></div>
+ <div class="panel"><div class="table-wrap"><table><thead><tr><th>اسم العميل</th><th>رقم الجوال</th><th>عدد الطلبات</th><th>إجمالي المشتريات</th></tr></thead><tbody id="customersRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-sales">
+ <div class="page-head"><div><h1>تقارير المبيعات</h1><p>إجمالي المبالغ المسجلة في الطلبات المحلية</p></div><button class="btn secondary" onclick="exportSales()">تنزيل تقرير المبيعات</button></div>
+ <div class="stats"><div class="stat"><div class="stat-top">إجمالي المبيعات</div><strong id="salesTotal">0 ر.س</strong></div><div class="stat"><div class="stat-top">عدد الطلبات</div><strong id="salesOrders">0</strong></div><div class="stat"><div class="stat-top">متوسط الطلب</div><strong id="salesAverage">0 ر.س</strong></div></div>
+ <div class="panel"><h3>سجل المبيعات</h3><div class="table-wrap"><table><thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>العميل</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody id="salesRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-complaints">
+ <div class="page-head"><div><h1>الشكاوى والرسائل</h1><p>الرسائل المحفوظة في هذا الجهاز</p></div></div>
+ <div class="notice">إذا لم تكن صفحة التواصل تحفظ الرسائل في ذاكرة المتصفح <b>rai_messages</b> فلن تظهر الرسائل هنا.</div>
+ <div class="panel"><div class="table-wrap"><table><thead><tr><th>الاسم</th><th>وسيلة التواصل</th><th>الرسالة</th><th>التاريخ</th></tr></thead><tbody id="messagesRows"></tbody></table></div></div>
+</section>
+
+<section class="page" id="page-security">
+ <div class="page-head"><div><h1>الحماية والأمان</h1><p>معلومات الحماية وحدود الاستضافة الثابتة</p></div></div>
+ <div class="notice"><strong>تنبيه أمني:</strong> استضافة GitHub Pages تعرض ملفات الموقع الثابتة فقط. لوحة التحكم الحالية لا توفر تسجيل دخول محمياً من الخادم. أي كلمة مرور محفوظة داخل ملفات الموقع أو المتصفح يمكن الوصول إليها؛ لذلك لا تحفظ بيانات حساسة ولا تعتبر هذه الصفحة نظام حماية كاملاً.</div>
+ <div class="panel"><h3>حالة الحماية</h3><p>اتصال الموقع مشفر عند استخدام رابط الموقع الآمن.</p><p>حفظ المنتجات والطلبات في ذاكرة المتصفح على هذا الجهاز فقط.</p><p>لا توجد صلاحيات مدير محمية من الخادم، ولا تنتقل البيانات تلقائياً بين الأجهزة.</p></div>
+</section>
+
+<section class="page" id="page-settings">
+ <div class="page-head"><div><h1>إعدادات المتجر</h1><p>تعديل بيانات العرض المحلية</p></div></div>
+ <div class="panel"><form id="settingsForm" class="form-grid"><div class="field"><label>اسم المتجر</label><input id="storeName" value="RAI | متجر راي"></div><div class="field"><label>رقم التواصل</label><input id="storePhone" placeholder="05xxxxxxxx"></div><div class="field full"><label>وصف المتجر</label><textarea id="storeDesc" rows="3" placeholder="متجر راي الإلكتروني"></textarea></div><div class="field full"><label>طريقة الدفع</label><input value="الدفع عند الاستلام فقط" disabled></div><div class="field full"><button class="btn">حفظ الإعدادات على هذا الجهاز</button></div></form><p class="muted" style="font-size:12px">تُحفظ هذه الإعدادات على هذا الجهاز فقط ولا تُرسل إلى خادم.</p></div>
+</section>
+</main>
+</div>
+<nav class="bottom-admin" aria-label="التنقل في لوحة التحكم">
+ <button class="active" onclick="showPage('dashboard')"><b>⌂</b>الرئيسية</button>
+ <button onclick="showPage('orders')"><b>▣</b>الطلبات</button>
+ <button onclick="showPage('products')"><b>▦</b>المنتجات</button>
+ <button onclick="showPage('categories')"><b>▤</b>الأقسام</button>
+ <button onclick="showPage('settings')"><b>⚙</b>الإعدادات</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id),read=(k,d)=>{try{return JSON.parse(localStorage.getItem('rai_'+k))??d}catch{return d}},write=(k,v)=>localStorage.setItem('rai_'+k,JSON.stringify(v)),money=n=>Number(n||0).toLocaleString('en-US')+' ر.س',esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let products=read('products',[]),categories=read('categories',[{id:1,name:'الأزياء',icon:'✦'},{id:2,name:'الإلكترونيات',icon:'⌁'},{id:3,name:'العطور',icon:'♢'},{id:4,name:'الإكسسوارات',icon:'◇'}]),orders=read('orders',[]),messages=read('messages',[]),settings=read('settings',{name:'RAI | متجر راي',phone:'',desc:''});
+function persist(){write('products',products);write('categories',categories);write('orders',orders);renderAll()}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));document.querySelectorAll('.bottom-admin button').forEach(b=>b.classList.toggle('active',b.getAttribute('onclick')?.includes("'"+id+"'")));if(innerWidth<721&&$('sidebar').classList.contains('open'))toggleMenu();window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function toggleMenu(){ $('sidebar').classList.toggle('open');$('overlay').classList.toggle('show')}
+function setDate(){let d=new Date();$('dateNow').textContent='◷ '+d.toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})}
+function renderAll(){products=read('products',[]);categories=read('categories',categories);orders=read('orders',[]);messages=read('messages',[]);settings=read('settings',settings);
+let total=orders.reduce((s,o)=>s+Number(o.total||0),0),sold=orders.reduce((s,o)=>s+(o.items||[]).reduce((a,i)=>a+Number(i.qty||1),0),0),customers=uniqueCustomers();
+$('sSales').textContent=money(total);$('sOrders').textContent=orders.length;$('sSold').textContent=sold;$('sCustomers').textContent=customers.length;$('ordersBadge').textContent=orders.length;
+$('recentOrders').innerHTML=orders.slice(-5).reverse().map(o=>`<tr><td>${esc(o.code||'—')}</td><td>${esc(o.name||o.customer||'—')}</td><td>${esc(o.date||'—')}</td><td>${money(o.total)}</td><td><span class="tag">${esc(o.status||'تم استلام الطلب')}</span></td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد طلبات حتى الآن</td></tr>';
+renderChart();renderProducts();renderCategories();renderOrders();renderInvoices();renderCustomers();renderSales();renderMessages();$('storeName').value=settings.name||'RAI | متجر راي';$('storePhone').value=settings.phone||'';$('storeDesc').value=settings.desc||''}
+function renderChart(){let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let key=d.toLocaleDateString('en-CA');let sum=orders.filter(o=>o.date===key).reduce((a,o)=>a+Number(o.total||0),0);days.push({label:d.toLocaleDateString('ar-SA',{weekday:'short'}),sum})}let max=Math.max(1,...days.map(x=>x.sum));$('salesChart').innerHTML=days.map(x=>`<div class="bar-col" title="${money(x.sum)}"><div class="bar" style="height:${Math.max(2,x.sum/max*78)}%"></div><small>${x.label}</small></div>`).join('')}
+function renderProducts(){let q=($('productSearch')?.value||'').toLowerCase();$('productsRows').innerHTML=products.filter(p=>(p.name||'').toLowerCase().includes(q)).map(p=>`<tr><td>${p.image?`<img class="thumb" src="${p.image}">`:'—'}</td><td>${esc(p.name)}</td><td>${esc(categories.find(c=>c.id==p.category_id)?.name||'—')}</td><td>${money(p.price)}</td><td><button class="btn secondary small" onclick="editProduct(${p.id})">تعديل</button> <button class="btn danger small" onclick="deleteProduct(${p.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد منتجات بعد</td></tr>';$('pCategory').innerHTML='<option value="">اختر القسم</option>'+categories.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+function resetProductForm(){$('productForm').reset();$('pId').value='';$('productFormTitle').textContent='إضافة منتج جديد'}
+function editProduct(id){let p=products.find(x=>x.id==id);if(!p)return;$('pId').value=p.id;$('pName').value=p.name;$('pPrice').value=p.price;$('pCategory').value=p.category_id||'';$('pStock').value=p.stock||0;$('pDesc').value=p.description||'';$('pImageUrl').value=p.image&&!p.image.startsWith('data:')?p.image:'';$('productFormTitle').textContent='تعديل المنتج';showPage('products');window.scrollTo({top:0,behavior:'smooth'})}
+function deleteProduct(id){if(confirm('هل تريد حذف هذا المنتج؟')){products=products.filter(p=>p.id!=id);persist()}}
+$('productForm').addEventListener('submit',async e=>{e.preventDefault();let id=Number($('pId').value)||Date.now(),old=products.find(p=>p.id==id),file=$('pImage').files[0],image=$('pImageUrl').value.trim()||old?.image||'';if(file){if(file.size>1000000){alert('اختر صورة أقل من 1MB لحتى لا تمتلئ مساحة الحفظ على الجهاز.');return}image=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}let item={id,name:$('pName').value.trim(),price:Number($('pPrice').value),category_id:Number($('pCategory').value)||null,stock:Number($('pStock').value)||0,image,description:$('pDesc').value.trim()};let ix=products.findIndex(p=>p.id==id);ix>=0?products[ix]=item:products.push(item);resetProductForm();persist()});
+function renderCategories(){$('categoriesRows').innerHTML=categories.map(c=>`<tr><td>${esc(c.name)}</td><td>${esc(c.icon||'✦')}</td><td>${products.filter(p=>p.category_id==c.id).length}</td><td><button class="btn secondary small" onclick="editCategory(${c.id})">تعديل</button> <button class="btn danger small" onclick="deleteCategory(${c.id})">حذف</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد أقسام</td></tr>'}
+function resetCategoryForm(){$('categoryForm').reset();$('cId').value='';$('catFormTitle').textContent='إضافة قسم جديد'}
+function editCategory(id){let c=categories.find(x=>x.id==id);if(!c)return;$('cId').value=id;$('cName').value=c.name;$('cIcon').value=c.icon||'';$('catFormTitle').textContent='تعديل القسم';showPage('categories')}
+$('categoryForm').onsubmit=e=>{e.preventDefault();let id=Number($('cId').value),name=$('cName').value.trim(),icon=$('cIcon').value.trim()||'✦';if(id){let c=categories.find(x=>x.id===id);if(c){c.name=name;c.icon=icon}}else categories.push({id:Date.now(),name,icon});resetCategoryForm();persist()};
+function deleteCategory(id){if(!confirm('حذف القسم؟'))return;categories=categories.filter(c=>c.id!=id);persist()}
+function renderOrders(){let q=($('orderSearch')?.value||'').toLowerCase();$('ordersRows').innerHTML=orders.slice().reverse().filter(o=>(o.code||'').toLowerCase().includes(q)||(o.name||o.customer||'').toLowerCase().includes(q)).map((o)=>{let i=orders.indexOf(o);return `<tr><td>${esc(o.code||'—')}</td><td>${esc(o.name||o.customer||'—')}</td><td>${esc(o.phone||'—')}</td><td>${esc(o.date||'—')}</td><td>${money(o.total)}</td><td><span class="tag">${esc(o.status||'تم استلام الطلب')}</span></td><td><select onchange="updateStatus(${i},this.value)"><option ${o.status==='تم استلام الطلب'?'selected':''}>تم استلام الطلب</option><option ${o.status==='قيد التجهيز'?'selected':''}>قيد التجهيز</option><option ${o.status==='تم الشحن'?'selected':''}>تم الشحن</option><option ${o.status==='في الطريق'?'selected':''}>في الطريق</option><option ${o.status==='تم التسليم'?'selected':''}>تم التسليم</option><option ${o.status==='ملغي'?'selected':''}>ملغي</option></select></td></tr>`}).join('')||'<tr><td colspan="7" class="empty">لا توجد طلبات محفوظة هنا</td></tr>'}
+function updateStatus(i,status){orders[i].status=status;write('orders',orders);renderAll()}
+function renderInvoices(){$('invoicesRows').innerHTML=orders.slice().reverse().map(o=>`<tr><td>${esc(o.code||'—')}</td><td>${esc(o.name||o.customer||'—')}</td><td>${esc(o.date||'—')}</td><td>${money(o.total)}</td><td><button class="btn small" onclick="printInvoice('${esc(o.code||'')}')">طباعة الفاتورة</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد فواتير حتى الآن</td></tr>'}
+function printInvoice(code){let o=orders.find(x=>x.code===code);if(!o)return;let w=window.open('','_blank');if(!w){alert('يرجى السماح بفتح النافذة الجديدة حتى تتمكن من طباعة الفاتورة');return}w.document.write(`<html lang="ar" dir="rtl"><meta charset="utf-8"><title>فاتورة ${esc(code)}</title><style>body{font-family:Arial;padding:30px;color:#111}h1{color:#b00020}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #ddd;padding:10px;text-align:right}</style><h1>RAI | متجر راي</h1><h2>فاتورة ${esc(code)}</h2><p>العميل: ${esc(o.name||o.customer||'—')} · الجوال: ${esc(o.phone||'—')}</p><p>التاريخ: ${esc(o.date||'—')}</p><table><tr><th>المنتج</th><th>الكمية</th><th>السعر</th></tr>${(o.items||[]).map(i=>`<tr><td>${esc(i.name)}</td><td>${i.qty||1}</td><td>${money(i.price)}</td></tr>`).join('')}</table><h3>الإجمالي: ${money(o.total)}</h3><p>طريقة الدفع: الدفع عند الاستلام</p><script>window.print()<\\/script></html>`);w.document.close()}
+function uniqueCustomers(){let map=new Map();orders.forEach(o=>{let key=o.phone||o.name||o.customer||'غير محدد',v=map.get(key)||{name:o.name||o.customer||'—',phone:o.phone||'—',count:0,total:0};v.count++;v.total+=Number(o.total||0);map.set(key,v)});return [...map.values()]}
+function renderCustomers(){let c=uniqueCustomers();$('customerCount').textContent=c.length;$('customerOrders').textContent=orders.length;$('customersRows').innerHTML=c.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${x.count}</td><td>${money(x.total)}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا يوجد عملاء مسجلون بعد</td></tr>'}
+function renderSales(){let total=orders.reduce((s,o)=>s+Number(o.total||0),0);$('salesTotal').textContent=money(total);$('salesOrders').textContent=orders.length;$('salesAverage').textContent=money(orders.length?total/orders.length:0);$('salesRows').innerHTML=orders.slice().reverse().map(o=>`<tr><td>${esc(o.code||'—')}</td><td>${esc(o.date||'—')}</td><td>${esc(o.name||o.customer||'—')}</td><td>${money(o.total)}</td><td>${esc(o.status||'تم استلام الطلب')}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد مبيعات مسجلة</td></tr>'}
+function renderMessages(){$('messagesRows').innerHTML=messages.map(m=>`<tr><td>${esc(m.name||'—')}</td><td>${esc(m.phone||m.email||'—')}</td><td>${esc(m.message||m.text||'—')}</td><td>${esc(m.date||'—')}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد رسائل محفوظة هنا</td></tr>'}
+function exportSales(){let rows=[['رقم الطلب','التاريخ','العميل','الإجمالي','الحالة'],...orders.map(o=>[o.code,o.date,o.name||o.customer,o.total,o.status])],csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='تقرير-مبيعات-راي.csv';a.click();URL.revokeObjectURL(a.href)}
+$('settingsForm').onsubmit=e=>{e.preventDefault();settings={name:$('storeName').value.trim(),phone:$('storePhone').value.trim(),desc:$('storeDesc').value.trim()};write('settings',settings);alert('تم حفظ الإعدادات على هذا الجهاز')};
+setDate();renderAll();
+</script>
+<script>
+
+/* بوابة دخول محلية مؤقتة. هذه ليست مصادقة خادمية آمنة على GitHub Pages. */
+(function(){
+  const ADMIN_USERNAME = "asd";
+  const ADMIN_PASSWORD = "asd700069";
+  const SESSION_KEY = "rai_admin_session_v1";
+  const login = document.getElementById("raiLogin");
+  const form = document.getElementById("raiLoginForm");
+  const error = document.getElementById("raiLoginError");
+
+  function unlock(){
+    document.body.classList.add("rai-authenticated");
+    login.style.display = "none";
+  }
+  function lock(){
+    document.body.classList.remove("rai-authenticated");
+    login.style.display = "grid";
+    sessionStorage.removeItem(SESSION_KEY);
+    form.reset();
+  }
+
+  if(sessionStorage.getItem(SESSION_KEY) === "ok") unlock();
+
+  form.addEventListener("submit", function(event){
+    event.preventDefault();
+    const username = document.getElementById("raiUsername").value.trim();
+    const password = document.getElementById("raiPassword").value;
+    if(username === ADMIN_USERNAME && password === ADMIN_PASSWORD){
+      sessionStorage.setItem(SESSION_KEY, "ok");
+      error.textContent = "";
+      unlock();
+    }else{
+      error.textContent = "اسم المستخدم أو كلمة المرور غير صحيحة.";
+      document.getElementById("raiPassword").value = "";
+    }
+  });
+
+  window.raiAdminLogout = lock;
+})();
+
+</script>
+</body></html>
